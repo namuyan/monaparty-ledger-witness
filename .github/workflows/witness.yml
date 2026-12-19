@@ -5,6 +5,7 @@ name: witness
 on:
   schedule:
     - cron: "23 21 * * *" # 毎日 21:23 UTC（日本時間 6:23）
+    - cron: "53 9 * * *" # 予備: 9:53 UTC（日本時間 18:53）
   workflow_dispatch:
 
 permissions:
