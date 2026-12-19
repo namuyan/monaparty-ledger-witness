@@ -1,0 +1,69 @@
+name: witness
+
+# 毎日、v9（公開 counterblock）と v11（公開 API v2）の台帳のハッシュを照合して記録する。
+# 秘密の値は使わない。書き込みはこのリポジトリ専用の一時的なトークン（GITHUB_TOKEN）だけ。
+on:
+  schedule:
+    - cron: "23 21 * * *" # 毎日 21:23 UTC（日本時間 6:23）
+  workflow_dispatch:
+
+permissions:
+  contents: write # state.json などのコミット
+  issues: write # 不一致の Issue
+
+concurrency:
+  group: witness
+  cancel-in-progress: false
+
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: テスト
+        run: python3 -m unittest discover -s tests
+
+      - name: 照合
+        id: witness
+        continue-on-error: true
+        run: python3 scripts/witness.py
+
+      - name: 記録をコミット
+        env:
+          SUMMARY: ${{ steps.witness.outputs.summary }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json log.csv checkpoints.csv mismatches.csv
+          git commit -m "witness: ${SUMMARY:-記録}"
+          git push
+
+      - name: 不一致の Issue
+        if: steps.witness.outputs.mismatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOCK: ${{ steps.witness.outputs.mismatch_block }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create mismatch --color B60205 --description "v9 と v11 の台帳の不一致" 2>/dev/null || true
+          if [ -n "$(gh issue list --label mismatch --state open --json number --jq '.[].number')" ]; then
+            echo "開いている不一致の Issue がある"
+            exit 0
+          fi
+          gh issue create --label mismatch --title "台帳の不一致: block ${BLOCK}" --body "$(printf '%s\n' \
+            "v9 と v11 の台帳のハッシュが block ${BLOCK} で違いました（取り直しても同じ）。" \
+            "" \
+            "- 値: mismatches.csv" \
+            "- 実行の記録: ${RUN_URL}" \
+            "" \
+            "移行期間中は v9 が参照実装なので、v11 側の誤りとして原因を調べ、直して reparse します。経過はこの Issue に残します。")"
+
+      - name: 不一致か失敗なら落とす
+        if: steps.witness.outcome == 'failure'
+        run: exit 1
