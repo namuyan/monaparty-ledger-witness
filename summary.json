@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-19T04:58:48+00:00",
+  "range": {
+    "from": 1158585,
+    "to": 4185839
+  },
+  "confirmations": 6,
+  "compared": 3027255,
+  "matched": 3027255,
+  "mismatched": 0,
+  "first_mismatch": null,
+  "missing": {
+    "in_v9": 0,
+    "in_v11": 0
+  },
+  "tips": {
+    "v9": 4185845,
+    "v11": 4193212
+  },
+  "compared_columns": [
+    "block_hash",
+    "ledger_hash",
+    "txlist_hash"
+  ]
+}
