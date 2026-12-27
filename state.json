@@ -1,12 +1,12 @@
 {
   "first_block": 1158585,
   "last_verified": {
-    "block_index": 4200366,
-    "block_hash": "36052983599df8f56ff3188eecb92816891350f1a45560c8fc59dc7b5f24c7ea",
-    "ledger_hash": "77847c64e2957e9bd7e6ff1cf232dd79ae1d171601a644c5537c9d99cf997bde",
-    "txlist_hash": "eb4cf74b6096b3ef47fee6fa2498d34edad6430b02a663e8b53db27feedffbb0"
+    "block_index": 4200964,
+    "block_hash": "6e640baa7ce62799c953c7e19c6733fb583e1bd793e9ac38a68a07e89a41a4cc",
+    "ledger_hash": "6bec896d475714f617cf690405c329493b4ea723e9ff2d3575b1c6c2528ecc70",
+    "txlist_hash": "eed4109a2583e421f78e9e70f50b5e34e47c21b2737cc9ebf10a71a10f53e1f6"
   },
-  "compared_total": 3041782,
+  "compared_total": 3042380,
   "baseline": {
     "source": "summary.json",
     "generated_at": "2026-12-19T04:58:48+00:00"
@@ -14,9 +14,9 @@
   "status": "ok",
   "open_mismatch": null,
   "note": "",
-  "updated_at": "2026-12-27T00:56:27+00:00",
+  "updated_at": "2026-12-27T16:41:43+00:00",
   "tips": {
-    "v9": 4200372,
-    "v11": 4200372
+    "v9": 4200970,
+    "v11": 4200970
   }
 }
