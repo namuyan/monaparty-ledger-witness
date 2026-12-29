@@ -140,6 +140,28 @@ class WitnessTest(unittest.TestCase):
         code, s = self.run_once()
         self.assertEqual(s["last_verified"]["block_index"], 1050 - witness.CONFIRMATIONS)
         self.assertIn("遅れている", s["note"])
+        self.assertEqual(s["status"], "partial")
+        self.assertIn("v9 が v11 より 250 ブロック遅れている", s["note"])
+
+    def test_v11_stopped_is_not_ok(self):
+        self.run_once()  # 1294 まで照合
+        self.fake.tip9 = 1676  # v11 は 1300 で止まったまま
+        code, s = self.run_once()
+        self.assertEqual(code, 0)
+        self.assertEqual(s["status"], "partial")
+        self.assertIn("v11 が v9 より 376 ブロック遅れている", s["note"])
+        self.assertEqual(self.lines("log.csv")[1]["compared"], "0")
+        # 復旧したら続きから照合して ok に戻る
+        self.fake.tip11 = 1676
+        code, s = self.run_once()
+        self.assertEqual(s["status"], "ok")
+        self.assertEqual(s["note"], "")
+        self.assertEqual(self.lines("log.csv")[2]["from"], "1295")
+
+    def test_small_lag_is_ok(self):
+        self.fake.tip9 = 1300 + witness.CONFIRMATIONS
+        code, s = self.run_once()
+        self.assertEqual(s["status"], "ok")
 
     def test_max_blocks(self):
         code, s = self.run_once(max_blocks=50)
