@@ -241,10 +241,10 @@ def main():
                 break
             lo = end + 1
             retried = 0
-            if status == "ok" and abs(t9 - t11) > CONFIRMATIONS:
-                # 比べた範囲は一致したが、片方が遅れていて先端までは確かめられていない
-                behind, ahead = ("v9", "v11") if t9 < t11 else ("v11", "v9")
-                status, note = "partial", f"{behind} が {ahead} より {abs(t9 - t11)} ブロック遅れている"
+        if status == "ok" and abs(t9 - t11) > CONFIRMATIONS:
+            # 比べた範囲は一致したが、片方が遅れていて先端までは確かめられていない
+            behind, ahead = ("v9", "v11") if t9 < t11 else ("v11", "v9")
+            status, note = "partial", f"{behind} が {ahead} より {abs(t9 - t11)} ブロック遅れている"
     except FetchError as e:
         status = "partial" if verified_to >= start else "unreachable"
         note = str(e)[:300]
